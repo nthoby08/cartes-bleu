@@ -1,90 +1,168 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <title>Carte Bleue</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-image: url('https://cdn.pixabay.com/photo/2018/04/27/19/47/protest-3355688_1280.jpg');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            margin: 0;
-            padding: 50px;
-            text-align: center;
-            color: #333;
-            min-height: 100vh;
-        }
+<meta charset="UTF-8">
+<title>Carte Bleue Racisme</title>
 
-        .card-container {
-            background: #1E90FF; /* FOND BLEU UNI */
-            border: 4px solid #0b3c78;
-            border-radius: 20px;
-            padding: 60px;
-            max-width: 900px;
-            min-height: 450px;
-            margin: auto;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
-        }
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #001f3f;
+  font-family: Arial, sans-serif;
+  color: white;
+}
 
-        .symbols {
-            font-size: 4em;
-            margin-bottom: 25px;
-            color: #fff;
-        }
+h1 {
+  margin-top: 20px;
+}
 
-        h1 {
-            font-size: 3em;
-            margin-bottom: 20px;
-            color: #ffffff;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
-        }
+.carte {
+  margin: auto;
+  width: 600px;
+  height: 380px;
+  perspective: 1000px;
+}
 
-        #carte {
-            font-size: 2em;
-            line-height: 1.4;
-            margin-top: 20px;
-            font-weight: bold;
-            color: #ffffff;
-        }
+.inner {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.7s;
+  transform-style: preserve-3d;
+  position: relative;
+}
 
-        button {
-            margin-top: 35px;
-            padding: 18px 40px;
-            font-size: 1.3em;
-            color: #fff;
-            background-color: #0b3c78;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-        }
+.inner.flip {
+  transform: rotateY(180deg);
+}
 
-        button:hover {
-            background-color: #06264f;
-        }
-    </style>
+.face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: #9fc9ff;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px;
+  backface-visibility: hidden;
+  color: black;
+  font-weight: bold;
+}
 
-    <script>
-        const cartesBleues = [
-            "Mime quelqu'un qui appelle à la justice. (Si réussi : avance de 2 cases.)",
-            "Imite un discours de paix. (Si réussi : avance de 1 case.)",
-            "Fais un geste symbolique contre le racisme. (Si accepté : rejoue.)"
-        ];
+.back {
+  transform: rotateY(180deg);
+}
 
-        function montrerCarte() {
-            const carteAleatoire = cartesBleues[Math.floor(Math.random() * cartesBleues.length)];
-            document.getElementById('carte').innerText = carteAleatoire;
-        }
-    </script>
+.texte {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 1.6rem;
+}
+
+.label {
+  text-align: center;
+  font-style: italic;
+  font-size: 1.1rem;
+}
+
+button {
+  background: #003f88;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+#nouvelle {
+  margin-bottom: 25px;
+}
+</style>
 </head>
 
-<body onload="montrerCarte()">
-    <div class="card-container">
-        <div class="symbols">🗣️✊</div>
-        <h1>Carte Bleue</h1>
-        <p id="carte"></p>
-        <button onclick="montrerCarte()">Afficher une autre carte</button>
+<body>
+
+<h1>CARTE BLEUE JEU DE L'OIE RACISME</h1>
+
+<div class="carte">
+  <div class="inner" id="inner">
+
+    <div class="face front">
+      <div class="label">Inspiré de faits réels :</div>
+      <div class="texte" id="question"></div>
+      <button onclick="flip()">Voir la source</button>
     </div>
+
+    <div class="face back">
+      <div class="texte" id="source"></div>
+      <button onclick="flip()">Voir la question</button>
+    </div>
+
+  </div>
+</div>
+
+<button id="nouvelle" onclick="nouvelleCarte()">Nouvelle carte</button>
+
+<script>
+const cartes = [
+{q:"Un patient refuse d’être ausculté par un médecin noir et exige “quelqu'un de plus compétent”. Comment réagissez-vous ?", s:"France Info"},
+{q:"Une interne maghrébine est systématiquement identifiée comme “la stagiaire” même lorsqu’elle est médecin responsable. Qu’en pensez-vous ?", s:"Le Monde"},
+{q:"Lors d’un staff, des seniors plaisantent sur les “prénoms difficiles” des médecins d’origine asiatique. Que répondez-vous ?", s:"L'Obs"},
+{q:"Un chirurgien attribue les complications d’une patiente noire à “sa biologie différente” sans preuves scientifiques. Comment réagissez-vous ?", s:"Libération"},
+{q:"Une praticienne noire est confondue avec une aide-soignante alors qu’elle est cheffe de service. Qu’en pensez-vous ?", s:"France Culture"},
+{q:"Un médecin arabe est écarté d’un poste sensible par peur des patients. Qu’en pensez-vous ?", s:"Mediapart"},
+{q:"Des collègues imitent l’accent d’un médecin africain. Comment réagissez-vous ?", s:"Le Parisien"},
+{q:"Un interne noir est pris pour un brancardier malgré son badge. Qu’en pensez-vous ?", s:"France Info"},
+{q:"Une infirmière noire est assignée aux tâches physiques. Comment réagissez-vous ?", s:"L’Humanité"},
+{q:"Un brancardier maghrébin est surnommé “le costaud”. Comment réagissez-vous ?", s:"20 Minutes"},
+{q:"Une infirmière asiatique est appelée “la petite chinoise”. Comment réagissez-vous ?", s:"Europe 1"},
+{q:"Une aide-soignante asiatique doit prouver qu’elle parle français. Comment réagissez-vous ?", s:"France Bleu"},
+{q:"Une infirmière noire voit un patient demander une “vraie Française”. Qu’en pensez-vous ?", s:"Les Pieds sur Terre"},
+{q:"Une secrétaire noire voit des patients refuser de lui parler. Comment réagissez-vous ?", s:"France Info"},
+{q:"Un kiné asiatique reçoit des remarques stéréotypées. Que faites-vous ?", s:"L'Obs"},
+{q:"Une psychologue arabe doit prouver qu’elle est diplômée en France. Comment réagissez-vous ?", s:"Le Parisien"},
+{q:"Une sage-femme noire est accusée de ne pas comprendre la douleur d’une femme blanche. Que faites-vous ?", s:"Libération"},
+{q:"Un pharmacien indien est suspecté à cause de son accent. Que faites-vous ?", s:"France Culture"},
+{q:"Une secrétaire maghrébine est exclue des pauses café. Comment agissez-vous ?", s:"HuffPost"},
+{q:"Un couple refuse une sage-femme arabe pour une échographie. Comment réagissez-vous ?", s:"France Bleu"},
+{q:"Une infirmière soupire devant une famille maghrébine. Que lui répondez-vous ?", s:"Le Parisien"},
+{q:"Un médecin minimise la douleur d’une femme noire. Comment agissez-vous ?", s:"HuffPost"},
+{q:"Un infirmier se moque de l’accent d’une patiente sénégalaise. Que faites-vous ?", s:"20 Minutes"},
+{q:"Un médecin nie les symptômes d’un patient migrant. Qu’en pensez-vous ?", s:"Mediapart"},
+{q:"Un soignant refuse de parler anglais à un patient étranger. Quels impacts ?", s:"France Bleu"},
+{q:"Une infirmière ignore un patient noir douloureux. Qu’en pensez-vous ?", s:"Les Pieds sur Terre"},
+{q:"Un médecin parle plus sèchement à des patients arabes. Que faites-vous ?", s:"RTL"},
+{q:"Un soignant parle à une femme asiatique comme si elle ne comprenait pas le français. Que faites-vous ?", s:"Europe 1"},
+{q:"Une sage-femme critique une mère maghrébine avec mépris. Qu’en pensez-vous ?", s:"RFI"},
+{q:"Un infirmier met plus de temps à répondre à un patient noir. Qu’en pensez-vous ?", s:"France Culture"},
+{q:"Un médecin lie l’état d’un patient chinois à son alimentation exotique. Que faites-vous ?", s:"Transfert"},
+{q:"Une infirmière affirme que les Africains supportent mieux la fièvre. Que faites-vous ?", s:"Affaires sensibles"},
+{q:"Un soignant empêche un patient arabe d’entrer dans une salle vide. Que faites-vous ?", s:"France Culture"},
+{q:"Vrai ou Faux : Naomi Musenga appelle le SAMU et l’opératrice traite l’appel avec ironie.", s:"France Info"},
+];
+
+function nouvelleCarte(){
+  const i = Math.floor(Math.random() * cartes.length);
+  document.getElementById("question").textContent = cartes[i].q;
+  document.getElementById("source").textContent = "Source : " + cartes[i].s;
+  document.getElementById("inner").classList.remove("flip");
+}
+
+function flip(){
+  document.getElementById("inner").classList.toggle("flip");
+}
+
+nouvelleCarte();
+</script>
+
 </body>
 </html>
